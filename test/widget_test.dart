@@ -48,7 +48,7 @@ void main() {
     await tester.tap(find.text('+ 오늘 기록 남기기'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('이메일'));
-    await tester.tap(find.text('서다경'));
+    await tester.tap(find.text('고갱'));
     await tester.enterText(find.byType(TextField).last, '기술문서 작성 지원');
     await tester.pump();
     await tester.tap(find.text('저장하기'));
@@ -56,7 +56,7 @@ void main() {
 
     final a = repo.data.activities.single;
     expect(a.type, '이메일');
-    expect(a.attendees, [const Person('서다경', staff: true)]);
+    expect(a.attendees, [const Person('고갱', staff: true)]);
     expect(find.text('기술문서 작성 지원'), findsOneWidget);
   });
 

@@ -28,8 +28,8 @@ class CompanySettings {
   /// 처음 설치했을 때 기본값.
   static const initial = CompanySettings(
     companyName: '메디스텝',
-    userName: '서다경',
-    staff: ['서다경'],
+    userName: '고갱',
+    staff: ['고갱'],
   );
 
   final String companyName;
