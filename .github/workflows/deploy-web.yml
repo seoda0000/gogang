@@ -1,4 +1,4 @@
-name: 웹 배포 (gogang.web.app)
+name: 웹 배포 (gogang-nim.web.app)
 
 on:
   push:

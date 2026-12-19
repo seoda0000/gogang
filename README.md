@@ -23,7 +23,7 @@
 
 ## Firebase
 
-- 프로젝트: `gogang-dd927`, 웹 주소: https://gogang.web.app
+- 프로젝트: `gogang-dd927`, 웹 주소: https://gogang-nim.web.app
 - 로그인: Google 계정. **허용 계정 목록은 저장소에 두지 않고** Firestore `access` 컬렉션에 둔다
   (문서 id = 이메일). 계정 추가·삭제는 Firebase 콘솔 → Firestore → `access`에서 한다.
 - 보안 규칙: `firestore.rules` (허용 계정만 읽기·쓰기). 바꾼 뒤 `firebase deploy --only firestore:rules`.
@@ -35,7 +35,7 @@
 
 master에 올리면:
 
-- `deploy-web.yml`: 웹을 빌드해 https://gogang.web.app 에 배포
+- `deploy-web.yml`: 웹을 빌드해 https://gogang-nim.web.app 에 배포
 - `android-apk.yml`: 서명된 APK를 빌드해 GitHub **Releases**에 올림(휴대폰에서 받아 설치)
 
 필요한 GitHub Secrets (Settings → Secrets and variables → Actions). **저장소에는 절대 커밋하지 않는다.**
