@@ -31,6 +31,8 @@ class ProjectFormScreen extends ConsumerStatefulWidget {
 }
 
 class _ProjectFormScreenState extends ConsumerState<ProjectFormScreen> {
+  bool _saving = false;
+
   late final Project? _orig = widget.projectId == null
       ? null
       : ref.read(dataProvider).project(widget.projectId!);
@@ -51,6 +53,8 @@ class _ProjectFormScreenState extends ConsumerState<ProjectFormScreen> {
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) return;
+    if (_saving) return; // 두 번 눌러 두 개 생기지 않게
+    _saving = true;
     final base =
         _orig ??
         Project(

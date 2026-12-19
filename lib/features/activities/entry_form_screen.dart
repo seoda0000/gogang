@@ -30,6 +30,8 @@ class EntryFormScreen extends ConsumerStatefulWidget {
 }
 
 class _EntryFormScreenState extends ConsumerState<EntryFormScreen> {
+  bool _saving = false;
+
   late final EntryDraft _draft = EntryDraft.from(
     ref.read(dataProvider),
     widget.clientId,
@@ -47,6 +49,8 @@ class _EntryFormScreenState extends ConsumerState<EntryFormScreen> {
   Future<void> _save() async {
     final a = _draft.build(widget.clientId, widget.projectId);
     if (a == null) return;
+    if (_saving) return; // 두 번 눌러 두 개 생기지 않게
+    _saving = true;
     await ref.read(repositoryProvider).saveActivity(a);
     if (mounted) context.pop();
   }

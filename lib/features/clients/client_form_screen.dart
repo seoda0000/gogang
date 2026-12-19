@@ -18,6 +18,8 @@ class ClientFormScreen extends ConsumerStatefulWidget {
 }
 
 class _ClientFormScreenState extends ConsumerState<ClientFormScreen> {
+  bool _saving = false;
+
   late final Client? _orig = widget.clientId == null
       ? null
       : ref.read(dataProvider).client(widget.clientId!);
@@ -37,6 +39,8 @@ class _ClientFormScreenState extends ConsumerState<ClientFormScreen> {
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) return;
+    if (_saving) return; // 두 번 눌러 두 개 생기지 않게
+    _saving = true;
     final c =
         (_orig ?? Client(id: newId(), name: name, createdAt: DateTime.now()))
             .copyWith(
