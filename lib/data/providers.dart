@@ -9,9 +9,12 @@ import 'repository.dart';
 /// main.dart에서 실제 저장소로 바꿔 넣는다.
 final repositoryProvider = Provider<Repository>((ref) => MemoryRepository());
 
-final appDataProvider = StreamProvider<AppData>(
-  (ref) => ref.watch(repositoryProvider).watch(),
-);
+final appDataProvider = StreamProvider<AppData>((ref) {
+  // 로그아웃했다가 다시 로그인하면 Firestore 구독을 새로 연다.
+  // (로그아웃 순간 권한이 끊겨 예전 구독은 오류로 끝나 있다.)
+  ref.watch(authUserProvider.select((a) => a.value?.uid));
+  return ref.watch(repositoryProvider).watch();
+});
 
 /// 지금 데이터. 불러오는 중이면 빈 데이터.
 final dataProvider = Provider<AppData>(
@@ -36,7 +39,9 @@ final accessAllowedProvider = FutureProvider<bool>((ref) async {
         .doc(email.toLowerCase())
         .get();
     return doc.exists;
-  } on FirebaseException {
-    return false;
+  } on FirebaseException catch (e) {
+    // 규칙이 막았을 때만 허용 안 됨. 인터넷이 끊겨 확인을 못 한 경우에는
+    // 로그아웃시키지 않는다. 데이터는 Firestore 규칙이 따로 지킨다.
+    return e.code != 'permission-denied';
   }
 });

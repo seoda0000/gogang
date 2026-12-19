@@ -19,6 +19,10 @@ class GogangApp extends ConsumerStatefulWidget {
 class _GogangAppState extends ConsumerState<GogangApp> {
   final GoRouter _router = buildRouter();
 
+  /// 허용되지 않은 계정으로 로그인했을 때 그 이메일. 로그아웃된 뒤에도 안내 문구에 쓴다.
+  String? _deniedEmail;
+  bool _signingOut = false;
+
   @override
   void dispose() {
     _router.dispose();
@@ -37,11 +41,18 @@ class _GogangAppState extends ConsumerState<GogangApp> {
       if (auth.isLoading || (user != null && access.isLoading)) {
         gate = const Scaffold(backgroundColor: C.bg);
       } else if (user == null) {
-        gate = const LoginScreen();
+        gate = LoginScreen(denied: _deniedEmail);
       } else if (access.value != true) {
-        final email = user.email;
-        FirebaseAuth.instance.signOut();
-        gate = LoginScreen(denied: email);
+        _deniedEmail = user.email ?? '';
+        if (!_signingOut) {
+          _signingOut = true;
+          FirebaseAuth.instance.signOut().whenComplete(
+            () => _signingOut = false,
+          );
+        }
+        gate = LoginScreen(denied: _deniedEmail);
+      } else {
+        _deniedEmail = null;
       }
     }
 
