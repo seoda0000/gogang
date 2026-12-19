@@ -17,31 +17,38 @@
    ```
 3. 실행합니다.
    ```
-   flutter run -d chrome      # PC 웹
+   flutter run -d chrome      # PC 웹(넓은 창이면 3단 화면)
    flutter run                # 연결된 Android 기기/에뮬레이터
    ```
 
-Firebase를 연결하기 전에도 앱은 뜹니다. 인트로 화면에 "Firebase 미설정 상태입니다"가 보이면 아직 연결 전입니다.
+## Firebase
 
-## Firebase 연결
+- 프로젝트: `gogang-dd927`, 웹 주소: https://gogang.web.app
+- 로그인: Google 계정. **허용 계정 목록은 저장소에 두지 않고** Firestore `access` 컬렉션에 둔다
+  (문서 id = 이메일). 계정 추가·삭제는 Firebase 콘솔 → Firestore → `access`에서 한다.
+- 보안 규칙: `firestore.rules` (허용 계정만 읽기·쓰기). 바꾼 뒤 `firebase deploy --only firestore:rules`.
+- 오프라인: Android는 기본, 웹은 IndexedDB에 저장해서 인터넷이 끊겨도 보이고 나중에 올라간다.
+- 백업: 앱 "우리 회사" → "백업 파일 내려받기"(JSON 한 파일), "백업 파일로 되돌리기".
+- 개발 중 Firebase 없이 띄우기: `flutter run -d chrome --dart-define=GOGANG_LOCAL=true` (이 기기에만 저장).
 
-1. [Firebase 콘솔](https://console.firebase.google.com)에서 프로젝트를 만들고 Authentication, Firestore를 켭니다.
-2. CLI를 설치하고 로그인합니다.
-   ```
-   npm install -g firebase-tools
-   firebase login
-   dart pub global activate flutterfire_cli
-   ```
-3. 저장소 루트에서 실행합니다. `lib/firebase_options.dart`(자리표시자)와 `android/app/google-services.json`이 생성됩니다.
-   ```
-   flutterfire configure --platforms=android,web
-   ```
-   `google-services.json`은 `.gitignore`에 들어 있습니다.
-4. 웹 배포:
-   ```
-   flutter build web
-   firebase deploy --only hosting,firestore:rules
-   ```
+## 자동 배포 (GitHub Actions)
+
+master에 올리면:
+
+- `deploy-web.yml`: 웹을 빌드해 https://gogang.web.app 에 배포
+- `android-apk.yml`: 서명된 APK를 빌드해 GitHub **Releases**에 올림(휴대폰에서 받아 설치)
+
+필요한 GitHub Secrets (Settings → Secrets and variables → Actions). **저장소에는 절대 커밋하지 않는다.**
+
+| 이름 | 내용 |
+| --- | --- |
+| `FIREBASE_SERVICE_ACCOUNT` | 배포용 서비스 계정 키(JSON 전체) |
+| `ANDROID_KEYSTORE_BASE64` | 릴리스 서명 키(.jks)를 base64로 |
+| `ANDROID_KEYSTORE_PASSWORD` | 서명 키 비밀번호 |
+| `GOOGLE_SERVICES_JSON` | `android/app/google-services.json` 내용 |
+
+서명 키를 잃어버리면 같은 앱으로 업데이트할 수 없으니 안전한 곳에 따로 보관한다.
+로컬에서 릴리스 빌드할 때는 `android/key.properties`(커밋 금지)에 `storeFile`, `storePassword`를 적는다.
 
 ## 폴더 구조
 
@@ -49,16 +56,23 @@ Firebase를 연결하기 전에도 앱은 뜹니다. 인트로 화면에 "Fireba
 lib/
   main.dart              Firebase 초기화 후 앱 실행
   app.dart               MaterialApp, 테마, 한국어 로케일
-  firebase_options.dart  flutterfire configure가 덮어쓰는 파일
-  core/                  라우터, 테마, 상수(활동기록 1,000자 제한 등)
+  firebase_options.dart  flutterfire configure가 만든 파일(공개돼도 되는 값)
+  core/                  라우터, 테마(색·글꼴), 상수, 날짜 형식
+  data/                  모델, 저장소(Firestore / 이 기기)
+  export/                고객목록 엑셀, 활동 보고서 PDF, 백업 파일
+  widgets/               공통 위젯(로고, ⋮ 메뉴, 칩, 버튼, 아이콘)
   features/
-    intro/               인트로
-    clients/             고객사 목록
-    projects/            프로젝트 목록
-    activities/          활동기록
+    home/                홈
+    clients/             고객사 목록·추가
+    projects/            고객사(프로젝트 목록)·프로젝트 추가
+    activities/          활동기록 타임라인·기록 작성
+    calendar/            전체 달력
+    company/             우리 회사·백업
+    auth/                Google 로그인
+    web/                 PC 3단 화면·PC 달력(너비 1000px 이상)
 ```
 
-화면 흐름: 인트로 → 고객사 목록 → 프로젝트 목록 → 활동기록. 지금 화면은 자리표시자이며 디자인이 정해지면 채웁니다.
+화면 흐름: 홈 → 고객사 목록 → 고객사(프로젝트 목록) → 활동기록. 디자인: 디자인 캔버스 참고.
 
 ## 확인 명령
 
