@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme.dart';
 import 'icons.dart';
 
-/// 둥근 "gogang" 로고.
+/// 둥근 "gogang-nim" 로고.
 class GogangLogo extends StatelessWidget {
   const GogangLogo({super.key, this.size = 40});
 
@@ -12,7 +12,7 @@ class GogangLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    'gogang',
+    'gogang-nim',
     style: TextStyle(
       fontFamily: fredoka,
       fontSize: size,
