@@ -90,7 +90,12 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
       ),
     );
     if (ok != true) return;
-    await ref.read(repositoryProvider).replaceAll(backup);
+    try {
+      await ref.read(repositoryProvider).replaceAll(backup);
+    } catch (e) {
+      if (mounted) toast(context, '되돌리지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요');
+      return;
+    }
     if (mounted) toast(context, '백업으로 되돌렸어요');
   }
 
