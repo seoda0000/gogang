@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -9,7 +11,7 @@ plugins {
 
 // 릴리스 서명: 저장소에는 키를 두지 않는다.
 // CI는 GitHub Secrets에서 받은 값을 환경변수로, 로컬은 android/key.properties(커밋 금지)로 넣는다.
-val keyProps = java.util.Properties().apply {
+val keyProps = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
