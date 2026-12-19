@@ -67,6 +67,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  assets:
+    - assets/images/writing_hand.gif
+
   fonts:
     - family: IBMPlexSansKR
       fonts:

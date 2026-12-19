@@ -1,0 +1,4 @@
+writing_hand.gif
+  Google Noto Emoji 애니메이션 "Writing hand"(U+270D)를 240px로 줄인 것.
+  출처: https://googlefonts.github.io/noto-emoji-animation/
+  라이선스: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)

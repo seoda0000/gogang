@@ -162,10 +162,16 @@ class _RecordCard extends StatelessWidget {
           height: 190,
           child: Stack(
             children: [
-              const Positioned(
-                right: -6,
-                bottom: -14,
-                child: SvgIcon(Svgs.notepad, size: 132),
+              // Noto 이모지 애니메이션(CC BY 4.0) — assets/images/NOTICE.txt
+              Positioned(
+                right: 10,
+                bottom: 8,
+                child: Image.asset(
+                  'assets/images/writing_hand.gif',
+                  width: 116,
+                  height: 116,
+                  semanticLabel: '글 쓰는 손',
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.all(24),

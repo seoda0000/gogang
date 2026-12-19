@@ -81,3 +81,7 @@ dart format lib test
 flutter analyze
 flutter test
 ```
+
+## 저작권 표시
+
+- 홈 화면의 글 쓰는 손 애니메이션: Google [Noto Emoji Animation](https://googlefonts.github.io/noto-emoji-animation/), CC BY 4.0
