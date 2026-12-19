@@ -82,18 +82,7 @@ class ScreenHeader extends StatelessWidget {
               child: Semantics(
                 button: true,
                 label: backLabel,
-                child: InkResponse(
-                  onTap: onBack ?? () => context.pop(),
-                  radius: 28,
-                  child: const SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: SvgIcon(Svgs.back, size: 26),
-                    ),
-                  ),
-                ),
+                child: _BackButton(onTap: onBack ?? () => context.pop()),
               ),
             ),
           ),
@@ -683,4 +672,48 @@ class Pill extends StatelessWidget {
     decoration: decoration,
     child: Center(widthFactor: 1, child: child),
   );
+}
+
+/// 뒤로 버튼. 마우스를 올리면 회색 동그라미 대신 화살표만 남색으로 바뀌고
+/// 살짝 왼쪽으로 움직인다. 누르는 영역은 48×48 그대로.
+class _BackButton extends StatefulWidget {
+  const _BackButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  State<_BackButton> createState() => _BackButtonState();
+}
+
+class _BackButtonState extends State<_BackButton> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: AnimatedSlide(
+              offset: Offset(_hover ? -0.12 : 0, 0),
+              duration: const Duration(milliseconds: 120),
+              child: SvgIcon(
+                Svgs.back,
+                size: 26,
+                color: _hover ? C.navy : null,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
