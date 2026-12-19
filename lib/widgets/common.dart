@@ -674,43 +674,31 @@ class Pill extends StatelessWidget {
   );
 }
 
-/// 뒤로 버튼. 마우스를 올리면 회색 동그라미 대신 화살표만 남색으로 바뀌고
-/// 살짝 왼쪽으로 움직인다. 누르는 영역은 48×48 그대로.
-class _BackButton extends StatefulWidget {
+/// 뒤로 버튼. 마우스를 올리거나 누르면 화살표를 가운데에 둔 옅은 회색 원이 보인다.
+/// 원 전체를 왼쪽으로 조금 당겨 화살표가 화면 왼쪽 선에 맞게 둔다.
+class _BackButton extends StatelessWidget {
   const _BackButton({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
-  State<_BackButton> createState() => _BackButtonState();
-}
-
-class _BackButtonState extends State<_BackButton> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: AnimatedSlide(
-              offset: Offset(_hover ? -0.12 : 0, 0),
-              duration: const Duration(milliseconds: 120),
-              child: SvgIcon(
-                Svgs.back,
-                size: 26,
-                color: _hover ? C.navy : null,
-              ),
-            ),
+    return Transform.translate(
+      offset: const Offset(-11, 0),
+      child: Material(
+        type: MaterialType.transparency,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          hoverColor: const Color(0x0F000000),
+          highlightColor: const Color(0x14000000),
+          splashColor: const Color(0x14000000),
+          child: const SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(child: SvgIcon(Svgs.back, size: 26)),
           ),
         ),
       ),
