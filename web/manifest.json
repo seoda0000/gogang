@@ -1,11 +1,11 @@
 {
-    "name": "고갱",
-    "short_name": "고갱",
+    "name": "고갱님",
+    "short_name": "고갱님",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "고갱 - 고객 활동기록 앱",
+    "description": "고갱님 - 고객 활동기록 앱",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

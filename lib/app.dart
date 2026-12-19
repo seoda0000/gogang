@@ -48,7 +48,7 @@ class _GogangAppState extends ConsumerState<GogangApp> {
     const locale = Locale('ko', 'KR');
     if (gate != null) {
       return MaterialApp(
-        title: '고갱',
+        title: '고갱님',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         locale: locale,
@@ -58,7 +58,7 @@ class _GogangAppState extends ConsumerState<GogangApp> {
       );
     }
     return MaterialApp.router(
-      title: '고갱',
+      title: '고갱님',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       routerConfig: _router,
