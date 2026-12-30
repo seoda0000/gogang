@@ -32,7 +32,8 @@ android {
         applicationId = "com.gogang.gogang"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // 휴대폰 안 AI(ML Kit GenAI)가 Android 8(API 26) 이상을 요구한다.
+        minSdk = maxOf(26, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
@@ -71,4 +72,12 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // 통화 자동 기록: 휴대폰 안 AI 받아쓰기·요약(Gemini Nano)
+    implementation("com.google.mlkit:genai-speech-recognition:1.0.0-beta1")
+    implementation("com.google.mlkit:genai-prompt:1.0.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("androidx.core:core-ktx:1.17.0")
 }
