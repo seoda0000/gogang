@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../calls/call_settings_screen.dart';
 import '../features/activities/entry_form_screen.dart';
 import '../features/activities/log_screen.dart';
 import '../features/calendar/calendar_screen.dart';
@@ -17,6 +18,7 @@ GoRouter buildRouter() => GoRouter(
     GoRoute(path: '/', builder: (c, s) => const HomeScreen()),
     GoRoute(path: '/calendar', builder: (c, s) => const CalendarScreen()),
     GoRoute(path: '/company', builder: (c, s) => const CompanyScreen()),
+    GoRoute(path: '/calls', builder: (c, s) => const CallSettingsScreen()),
     GoRoute(
       path: '/clients',
       builder: (c, s) => const ClientsScreen(),

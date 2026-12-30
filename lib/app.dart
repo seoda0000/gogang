@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'calls/call_log_host.dart';
 import 'core/firebase_status.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
@@ -18,6 +19,7 @@ class GogangApp extends ConsumerStatefulWidget {
 
 class _GogangAppState extends ConsumerState<GogangApp> {
   final GoRouter _router = buildRouter();
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   /// 허용되지 않은 계정으로 로그인했을 때 그 이메일. 로그아웃된 뒤에도 안내 문구에 쓴다.
   String? _deniedEmail;
@@ -73,6 +75,9 @@ class _GogangAppState extends ConsumerState<GogangApp> {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       routerConfig: _router,
+      scaffoldMessengerKey: _messenger,
+      builder: (context, child) =>
+          CallLogHost(messengerKey: _messenger, child: child!),
       locale: locale,
       supportedLocales: const [locale],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

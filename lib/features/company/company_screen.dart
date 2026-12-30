@@ -1,7 +1,10 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../calls/call_logger.dart';
 
 import '../../core/firebase_status.dart';
 import '../../core/format.dart';
@@ -158,6 +161,23 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
                 Text('기록할 때 남색으로 나와요', style: t(15, color: C.muted)),
                 const SizedBox(height: 16),
                 PrimaryButton(label: '저장하기', onPressed: _save),
+                if (ref.watch(callBridgeProvider).supported) ...[
+                  const SizedBox(height: 32),
+                  Text('통화 자동 기록', style: t(20, weight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text(
+                    '고객과 통화하면 휴대폰이 요약해서 "전화" 기록으로 남겨요.',
+                    style: t(16, color: C.muted),
+                  ),
+                  const SizedBox(height: 12),
+                  TapCard(
+                    onTap: () => context.push('/calls'),
+                    child: Text(
+                      '통화 자동 기록 설정',
+                      style: t(18, weight: FontWeight.w700, color: C.navy),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 32),
                 Text('백업', style: t(20, weight: FontWeight.w700)),
                 const SizedBox(height: 4),
