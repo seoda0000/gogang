@@ -61,6 +61,7 @@ lib/
   data/                  모델, 저장소(Firestore / 이 기기)
   export/                고객목록 엑셀, 활동 보고서 PDF, 백업 파일
   widgets/               공통 위젯(로고, ⋮ 메뉴, 칩, 버튼, 아이콘)
+  calls/                 통화 자동 기록(요약 규칙, 안드로이드 통로, 설정 화면)
   features/
     home/                홈
     clients/             고객사 목록·추가
@@ -70,7 +71,21 @@ lib/
     company/             우리 회사·백업
     auth/                Google 로그인
     web/                 PC 3단 화면·PC 달력(너비 1000px 이상)
+
+android/app/src/main/kotlin/com/gogang/gogang/
+  MainActivity.kt        통화 자동 기록 통로(gogang/calls)
+  CallStateReceiver.kt   통화가 끝나면 고객 통화인지 보고 알림
+  CallStore.kt           통화 기록 훑기, 고객 번호 맞추기, 정리할 통화 목록
+  CallAi.kt              휴대폰 안 AI(ML Kit GenAI): 녹음 받아쓰기, 요약
 ```
+
+## 통화 자동 기록 (안드로이드)
+
+고객 담당자 번호와 30초 이상 통화하면, 고갱을 열 때 삼성 전화 앱의 통화 녹음(`Recordings/Call`)을
+휴대폰 안 AI(Gemini Nano, ML Kit GenAI)로 받아쓰고 요약해 "전화" 기록으로 바로 등록한다.
+녹음은 휴대폰 밖으로 나가지 않는다. 휴대폰 AI는 앱이 화면에 있을 때만 쓸 수 있어서 정리는 고갱을 열 때 한다.
+켜기: 우리 회사 → 통화 자동 기록 설정. 요약은 Gemini Nano를 지원하는 기기(갤럭시 S26 등)에서만 되고,
+나머지 기기는 받아쓰기만 또는 날짜·상대만 남긴다. 나중에 서버 AI로 바꾸려면 `CallBridge.generate`만 바꾸면 된다.
 
 화면 흐름: 홈 → 고객사 목록 → 고객사(프로젝트 목록) → 활동기록. 디자인: 디자인 캔버스 참고.
 
