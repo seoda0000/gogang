@@ -152,6 +152,7 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
                             await _bridge.prepareAi();
                             await _refresh();
                           },
+                          onUpdate: _bridge.openAiCoreStore,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -260,10 +261,15 @@ class _Check extends StatelessWidget {
 }
 
 class _AiStatus extends StatelessWidget {
-  const _AiStatus({required this.st, required this.onPrepare});
+  const _AiStatus({
+    required this.st,
+    required this.onPrepare,
+    required this.onUpdate,
+  });
 
   final CallSetupStatus st;
   final VoidCallback onPrepare;
+  final VoidCallback onUpdate;
 
   @override
   Widget build(BuildContext context) {
@@ -271,6 +277,24 @@ class _AiStatus extends StatelessWidget {
     var canPrepare = false;
     if (st.aiReady) {
       text = '준비됐어요.';
+    } else if (st.aiNeedsUpdate) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '휴대폰 AI 앱(Android AICore)을 Play 스토어에서 업데이트해야 해요. '
+            '업데이트한 뒤 고갱을 껐다 켜고 이 화면으로 다시 와 주세요.',
+            style: t(17, color: C.ink2, height: 1.5),
+          ),
+          const SizedBox(height: 10),
+          PrimaryButton(
+            label: 'Play 스토어에서 업데이트',
+            height: 52,
+            fontSize: 18,
+            onPressed: onUpdate,
+          ),
+        ],
+      );
     } else if (st.aiUnavailable) {
       text =
           '이 휴대폰에서는 휴대폰 AI를 쓸 수 없어요. 통화한 날짜·시간·상대만 기록할게요. '

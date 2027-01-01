@@ -6,6 +6,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import android.util.Log
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.GenAiException
@@ -37,12 +38,26 @@ class AiFailure(val code: String, message: String? = null) : Exception(message)
  * 안드로이드가 이 AI를 앱이 화면에 있을 때만 쓰게 하므로 고갱이 열려 있을 때 부른다.
  */
 object CallAi {
+    private const val TAG = "GogangCallAi"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var speech: SpeechRecognizer? = null
     private var speechMode = -1
     private var prompt: GenerativeModel? = null
     @Volatile private var downloadingSpeech = false
     @Volatile private var downloadingPrompt = false
+
+    const val AICORE = "com.google.android.aicore"
+
+    /**
+     * 휴대폰 AI 앱(Android AICore)이 출고용 빈 버전("stub")이면 AI를 부를 수 없다.
+     * Play 스토어에서 업데이트하면 풀린다(S26 울트라에서 확인한 경우, 2027-01-01).
+     */
+    fun aiCoreNeedsUpdate(c: Context): Boolean = try {
+        val info = c.packageManager.getPackageInfo(AICORE, 0)
+        (info.versionName ?: "").contains("stub", ignoreCase = true)
+    } catch (_: Exception) {
+        false
+    }
 
     private fun statusName(s: Int) = when (s) {
         FeatureStatus.AVAILABLE -> "available"
@@ -65,7 +80,7 @@ object CallAi {
             GenAiException.ErrorCode.AICORE_INCOMPATIBLE,
             GenAiException.ErrorCode.NEEDS_SYSTEM_UPDATE -> "unavailable"
             GenAiException.ErrorCode.NOT_ENOUGH_DISK_SPACE -> "not_ready"
-            else -> "other"
+            else -> if (g.aiCoreErrorCode == 601) "needs_update" else "other"
         }
     }
 
@@ -87,7 +102,8 @@ object CallAi {
             val c = newSpeech(mode)
             status = try {
                 c.checkStatus()
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Log.w(TAG, "speech checkStatus(mode=$mode) failed", e)
                 FeatureStatus.UNAVAILABLE
             }
             if (status != FeatureStatus.UNAVAILABLE) {
@@ -103,7 +119,8 @@ object CallAi {
     private fun promptClient(): GenerativeModel =
         prompt ?: Generation.getClient().also { prompt = it }
 
-    suspend fun status(): Map<String, String> {
+    suspend fun status(c: Context): Map<String, String> {
+        if (aiCoreNeedsUpdate(c)) return mapOf("speech" to "needs_update", "prompt" to "needs_update")
         val s = try {
             statusName(speechClient().second)
         } catch (e: Exception) {

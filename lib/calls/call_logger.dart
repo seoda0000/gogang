@@ -83,7 +83,7 @@ class CallLogger extends Notifier<CallLogState> {
         String? note;
         final tr = await _bridge.transcribe(call);
         final err = tr.error;
-        if (err != null && AiError(err).retryLater) {
+        if (err != null && AiError.retryLaterCode(err)) {
           stopReason = err;
           break;
         } else if (err == 'unavailable') {
@@ -144,6 +144,8 @@ class CallLogger extends Notifier<CallLogState> {
         if (noProject > 0) '프로젝트가 없는 고객사 통화 $noProject건은 프로젝트를 만들면 기록돼요',
         if (stopReason == 'not_ready') '휴대폰 AI를 준비하는 중이라 나머지는 다음에 정리할게요',
         if (stopReason == 'busy') '휴대폰 AI가 바빠서 나머지는 다음에 정리할게요',
+        if (stopReason == 'needs_update')
+          '휴대폰 AI 앱을 업데이트해야 통화를 정리할 수 있어요. 우리 회사 → 통화 자동 기록 설정을 봐 주세요',
       ];
       state = CallLogState(notice: parts.isEmpty ? null : parts.join('\n'));
     } catch (e) {

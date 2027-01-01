@@ -58,7 +58,7 @@ class MainActivity : FlutterActivity() {
         when (call.method) {
             "status" -> scope.launch {
                 val ai = try {
-                    CallAi.status()
+                    CallAi.status(this@MainActivity)
                 } catch (_: Exception) {
                     mapOf("speech" to "unknown", "prompt" to "unknown")
                 }
@@ -88,6 +88,18 @@ class MainActivity : FlutterActivity() {
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                         .setData(Uri.fromParts("package", packageName, null)),
                 )
+                result.success(null)
+            }
+            "openAiCoreStore" -> {
+                // Play 스토어 앱이 없으면 웹 페이지로.
+                val id = CallAi.AICORE
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id")))
+                } catch (_: Exception) {
+                    startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$id")),
+                    )
+                }
                 result.success(null)
             }
             "prepareAi" -> {

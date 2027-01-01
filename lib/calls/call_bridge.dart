@@ -32,6 +32,9 @@ class CallBridge {
   /// 휴대폰 설정의 고갱 앱 정보 화면(권한을 "거부"로 막았을 때).
   Future<void> openAppSettings() => _call<void>('openAppSettings');
 
+  /// Play 스토어의 Android AICore(휴대폰 AI 앱) 화면을 연다.
+  Future<void> openAiCoreStore() => _call<void>('openAiCoreStore');
+
   /// 휴대폰 AI 모델 내려받기를 시작한다.
   Future<void> prepareAi() => _call<void>('prepareAi');
 
@@ -95,8 +98,13 @@ class AiError implements Exception {
   final String? message;
 
   /// 나중에 고갱을 다시 열면 될 일시적인 문제인지.
-  bool get retryLater =>
-      code == 'not_ready' || code == 'busy' || code == 'background';
+  bool get retryLater => retryLaterCode(code);
+
+  static bool retryLaterCode(String code) =>
+      code == 'not_ready' ||
+      code == 'busy' ||
+      code == 'background' ||
+      code == 'needs_update';
 
   @override
   String toString() => 'AiError($code, $message)';
@@ -124,14 +132,18 @@ class CallSetupStatus {
   final bool enabled;
   final Map<String, bool> permissions;
 
-  /// available, downloadable, downloading, unavailable, unknown
+  /// available, downloadable, downloading, unavailable, unknown,
+  /// needs_update(휴대폰 AI 앱 Android AICore를 업데이트해야 함)
   final String speech;
   final String prompt;
 
   bool get allGranted =>
       permissions.isNotEmpty && permissions.values.every((v) => v);
   bool get aiReady => speech == 'available' && prompt == 'available';
-  bool get aiUnavailable => speech == 'unavailable' || prompt == 'unavailable';
+  bool get aiNeedsUpdate =>
+      speech == 'needs_update' || prompt == 'needs_update';
+  bool get aiUnavailable =>
+      !aiNeedsUpdate && (speech == 'unavailable' || prompt == 'unavailable');
 
   factory CallSetupStatus.fromMap(Map<Object?, Object?> m) => CallSetupStatus(
     supported: true,

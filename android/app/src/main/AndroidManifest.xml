@@ -53,6 +53,8 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- 휴대폰 AI 앱(Android AICore) 버전 확인 -->
+        <package android:name="com.google.android.aicore" />
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

@@ -13,7 +13,14 @@ import 'package:gogang/data/repository.dart';
 
 /// 휴대폰 없이 통화 기능을 흉내 낸다.
 class FakeBridge extends CallBridge {
-  FakeBridge({this.text, this.found = true, this.aiError});
+  FakeBridge({
+    this.text,
+    this.found = true,
+    this.aiError,
+    this.prompt = 'downloadable',
+  });
+
+  final String prompt;
 
   final String? text;
   final bool found;
@@ -26,7 +33,7 @@ class FakeBridge extends CallBridge {
   bool get supported => true;
 
   @override
-  Future<CallSetupStatus> status() async => const CallSetupStatus(
+  Future<CallSetupStatus> status() async => CallSetupStatus(
     supported: true,
     enabled: true,
     permissions: {
@@ -36,7 +43,7 @@ class FakeBridge extends CallBridge {
       'notify': true,
     },
     speech: 'available',
-    prompt: 'downloadable',
+    prompt: prompt,
   );
 
   @override
@@ -162,5 +169,32 @@ void main() {
     expect(find.text('켜져 있어요'), findsOneWidget);
     expect(find.text('허용하기'), findsOneWidget);
     expect(find.text('내려받기'), findsOneWidget);
+  });
+
+  testWidgets('휴대폰 AI 앱이 빈 버전이면 업데이트 버튼', (tester) async {
+    tester.view.physicalSize = const Size(390 * 3, 1400 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          callBridgeProvider.overrideWithValue(
+            FakeBridge(prompt: 'needs_update'),
+          ),
+        ],
+        child: const MaterialApp(home: CallSettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Play 스토어에서 업데이트'), findsOneWidget);
+    expect(find.textContaining('쓸 수 없어요'), findsNothing);
+  });
+
+  test('휴대폰 AI 앱 업데이트가 필요하면 기다렸다가 다음에 정리한다', () async {
+    final (repo, bridge) = await _run(
+      FakeBridge(text: '내용', aiError: 'needs_update'),
+    );
+    expect(repo.data.activities, isEmpty);
+    expect(bridge.removed, isEmpty);
   });
 }
