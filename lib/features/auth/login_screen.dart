@@ -1,16 +1,18 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import 'google_login.dart';
 
 /// Google 계정으로 로그인. 허용된 계정만 들어온다.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.denied});
+  const LoginScreen({super.key, this.denied, this.signIn = signInWithGoogle});
 
   /// 허용되지 않은 계정으로 들어왔을 때 그 이메일.
   final String? denied;
+
+  /// 계정을 골라 로그인하는 동작. 테스트에서만 바꾼다.
+  final Future<bool> Function() signIn;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -20,23 +22,24 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
   String? _error;
 
+  /// 막힌 계정 안내. 새 오류가 나면 그 오류를 대신 보여 준다.
+  late String? _denied = widget.denied;
+
+  @override
+  void didUpdateWidget(LoginScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.denied != old.denied) _denied = widget.denied;
+  }
+
   Future<void> _signIn() async {
     setState(() => (_busy = true, _error = null));
     try {
-      final provider = GoogleAuthProvider()
-        ..setCustomParameters({'prompt': 'select_account'});
-      if (kIsWeb) {
-        await FirebaseAuth.instance.signInWithPopup(provider);
-      } else {
-        await FirebaseAuth.instance.signInWithProvider(provider);
-      }
-    } on FirebaseAuthException catch (e) {
-      if (e.code != 'popup-closed-by-user' &&
-          e.code != 'web-context-canceled') {
-        setState(() => _error = '로그인하지 못했어요 (${e.code})');
-      }
+      await widget.signIn();
     } catch (e) {
-      setState(() => _error = '로그인하지 못했어요');
+      debugPrint('로그인 실패: $e');
+      if (mounted) {
+        setState(() => (_error = loginErrorText(e), _denied = null));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -44,8 +47,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final msg = widget.denied != null
-        ? '${widget.denied} 계정은 쓸 수 없어요.\n허용된 계정으로 다시 로그인해 주세요.'
+    final denied = _denied;
+    final msg = denied != null
+        ? '$denied 계정은 쓸 수 없어요.\n아래 버튼을 눌러 허용된 계정을 골라 주세요.'
         : _error;
     return MobilePage(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
@@ -70,7 +74,11 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 16),
           ],
           PrimaryButton(
-            label: _busy ? '로그인하는 중…' : 'Google 계정으로 로그인',
+            label: _busy
+                ? '로그인하는 중…'
+                : denied != null
+                ? '다른 계정으로 로그인'
+                : 'Google 계정으로 로그인',
             onPressed: _busy ? null : _signIn,
           ),
           const SizedBox(height: 16),
