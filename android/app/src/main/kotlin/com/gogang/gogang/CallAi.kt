@@ -74,13 +74,19 @@ object CallAi {
             GenAiException.ErrorCode.BACKGROUND_USE_BLOCKED -> "background"
             GenAiException.ErrorCode.BUSY,
             GenAiException.ErrorCode.PER_APP_BATTERY_USE_QUOTA_EXCEEDED -> "busy"
+            // 606 FEATURE_NOT_FOUND: AICore가 아직 구글에서 기능 설정을 다 받지 못했다
+            // (AICore 업데이트 직후에 흔함, 몇 분~몇 시간 뒤 풀림). S26 울트라에서 확인.
+            GenAiException.ErrorCode.FEATURE_NOT_FOUND,
+            GenAiException.ErrorCode.NOT_ENOUGH_DISK_SPACE -> "not_ready"
             GenAiException.ErrorCode.NOT_AVAILABLE,
             GenAiException.ErrorCode.NOT_SUPPORTED,
-            GenAiException.ErrorCode.FEATURE_NOT_FOUND,
             GenAiException.ErrorCode.AICORE_INCOMPATIBLE,
             GenAiException.ErrorCode.NEEDS_SYSTEM_UPDATE -> "unavailable"
-            GenAiException.ErrorCode.NOT_ENOUGH_DISK_SPACE -> "not_ready"
-            else -> if (g.aiCoreErrorCode == 601) "needs_update" else "other"
+            else -> when (g.aiCoreErrorCode) {
+                601 -> "needs_update"
+                606 -> "not_ready"
+                else -> "other"
+            }
         }
     }
 
@@ -95,6 +101,7 @@ object CallAi {
     private suspend fun speechClient(): Pair<SpeechRecognizer, Int> {
         speech?.let { return it to it.checkStatus() }
         var status = FeatureStatus.UNAVAILABLE
+        var preparing = false
         for (mode in listOf(
             SpeechRecognizerOptions.Mode.MODE_ADVANCED,
             SpeechRecognizerOptions.Mode.MODE_BASIC,
@@ -104,6 +111,7 @@ object CallAi {
                 c.checkStatus()
             } catch (e: Exception) {
                 Log.w(TAG, "speech checkStatus(mode=$mode) failed", e)
+                if (codeOf(e) == "not_ready") preparing = true
                 FeatureStatus.UNAVAILABLE
             }
             if (status != FeatureStatus.UNAVAILABLE) {
@@ -113,7 +121,7 @@ object CallAi {
             }
             c.close()
         }
-        throw AiFailure("unavailable")
+        throw AiFailure(if (preparing) "not_ready" else "unavailable")
     }
 
     private fun promptClient(): GenerativeModel =
@@ -121,15 +129,24 @@ object CallAi {
 
     suspend fun status(c: Context): Map<String, String> {
         if (aiCoreNeedsUpdate(c)) return mapOf("speech" to "needs_update", "prompt" to "needs_update")
+        fun failed(e: Exception, what: String): String {
+            Log.w(TAG, "$what status failed", e)
+            return when (codeOf(e)) {
+                "unavailable" -> "unavailable"
+                "not_ready" -> "preparing"
+                "needs_update" -> "needs_update"
+                else -> "unknown"
+            }
+        }
         val s = try {
             statusName(speechClient().second)
         } catch (e: Exception) {
-            if (codeOf(e) == "unavailable") "unavailable" else "unknown"
+            failed(e, "speech")
         }
         val p = try {
             statusName(promptClient().checkStatus())
         } catch (e: Exception) {
-            if (codeOf(e) == "unavailable") "unavailable" else "unknown"
+            failed(e, "prompt")
         }
         return mapOf(
             "speech" to if (downloadingSpeech && s == "downloadable") "downloading" else s,

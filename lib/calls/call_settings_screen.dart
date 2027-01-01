@@ -47,7 +47,11 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
     final downloading =
         st.speech == 'downloading' || st.prompt == 'downloading';
     _poll?.cancel();
-    if (downloading) _poll = Timer(const Duration(seconds: 5), _refresh);
+    if (downloading) {
+      _poll = Timer(const Duration(seconds: 5), _refresh);
+    } else if (st.aiPreparing) {
+      _poll = Timer(const Duration(seconds: 30), _refresh);
+    }
   }
 
   Future<void> _toggle(bool on) async {
@@ -295,6 +299,10 @@ class _AiStatus extends StatelessWidget {
           ),
         ],
       );
+    } else if (st.aiPreparing) {
+      text =
+          '휴대폰 AI를 준비하는 중이에요. 구글에서 설정을 받고 있어서 몇 분에서 몇 시간 걸릴 수 있어요. '
+          '와이파이를 켜 두고 기다려 주세요. 휴대폰을 껐다 켜면 빨라질 수 있어요.';
     } else if (st.aiUnavailable) {
       text =
           '이 휴대폰에서는 휴대폰 AI를 쓸 수 없어요. 통화한 날짜·시간·상대만 기록할게요. '

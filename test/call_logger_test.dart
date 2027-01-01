@@ -190,6 +190,25 @@ void main() {
     expect(find.textContaining('쓸 수 없어요'), findsNothing);
   });
 
+  testWidgets('휴대폰 AI가 설정을 받는 중이면 준비 중이라고', (tester) async {
+    tester.view.physicalSize = const Size(390 * 3, 1400 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          callBridgeProvider.overrideWithValue(FakeBridge(prompt: 'preparing')),
+        ],
+        child: const MaterialApp(home: CallSettingsScreen()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('준비하는 중이에요'), findsOneWidget);
+    expect(find.textContaining('쓸 수 없어요'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   test('휴대폰 AI 앱 업데이트가 필요하면 기다렸다가 다음에 정리한다', () async {
     final (repo, bridge) = await _run(
       FakeBridge(text: '내용', aiError: 'needs_update'),

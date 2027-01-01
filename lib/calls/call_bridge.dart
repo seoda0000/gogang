@@ -133,17 +133,21 @@ class CallSetupStatus {
   final Map<String, bool> permissions;
 
   /// available, downloadable, downloading, unavailable, unknown,
-  /// needs_update(휴대폰 AI 앱 Android AICore를 업데이트해야 함)
+  /// needs_update(휴대폰 AI 앱 Android AICore를 업데이트해야 함),
+  /// preparing(AICore가 구글에서 기능 설정을 받는 중. 몇 분~몇 시간 뒤 풀림)
   final String speech;
   final String prompt;
 
   bool get allGranted =>
       permissions.isNotEmpty && permissions.values.every((v) => v);
   bool get aiReady => speech == 'available' && prompt == 'available';
+  bool get aiPreparing => speech == 'preparing' || prompt == 'preparing';
   bool get aiNeedsUpdate =>
       speech == 'needs_update' || prompt == 'needs_update';
   bool get aiUnavailable =>
-      !aiNeedsUpdate && (speech == 'unavailable' || prompt == 'unavailable');
+      !aiNeedsUpdate &&
+      !aiPreparing &&
+      (speech == 'unavailable' || prompt == 'unavailable');
 
   factory CallSetupStatus.fromMap(Map<Object?, Object?> m) => CallSetupStatus(
     supported: true,
